@@ -98,7 +98,9 @@ export function createPlan(result, { batchSize = 12, root = process.cwd() } = {}
         callersBefore,
         canonicalDecision: null,
         behaviorMustSurvive: [],
-        plannedMutations: [],
+        plannedMutations: rule === 'duplication/file'
+          ? batch.paths.map((p) => ({ targetPath: p, type: 'delete', reason: 'Duplicate file - keeping canonical copy' }))
+          : [],
         verificationCommands: verify,
         approval: { required: needsApproval(rule), status: needsApproval(rule) ? 'pending' : 'not-required' },
         ratchet: { targetViolationIds: batch.map((x)=>x.id), acceptOnlyAfterVerified: true },
