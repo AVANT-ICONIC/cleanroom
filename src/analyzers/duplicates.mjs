@@ -74,10 +74,17 @@ function eachWindow(lines, minLines, enough, emit) {
   }
 }
 
+// A file under this many normalized characters is too small to call a duplicate:
+// empty barrels, `export {}` and one-line re-exports match by accident. Kept out of
+// DEFAULT_CONFIG so the policy hash does not move for adopters; set
+// duplicateFiles.minChars in .greenroom.json to change it.
+export const DUPLICATE_FILE_MIN_CHARS = 40;
+
 export function analyzeDuplicates(files, config) {
   const out = [];
   const codeFiles = files.filter((f) => !['.css', '.scss', '.sass', '.less'].includes(f.ext));
   const fileRule = Boolean(config.rules.duplicateFiles);
+  const minChars = config.duplicateFiles?.minChars ?? DUPLICATE_FILE_MIN_CHARS;
   const blockRule = Boolean(config.rules.duplicateBlocks);
   const minLines = config.duplicateBlocks?.minLines || 8;
   const enough = Math.ceil(minLines * 0.75);
@@ -101,7 +108,7 @@ export function analyzeDuplicates(files, config) {
     const text = readText(f.abs);
     if (fileRule) {
       const norm = normalizeFile(text);
-      if (norm.length >= 120) {
+      if (norm.length >= minChars) {
         const h = sha(norm);
         if (!groups.has(h)) groups.set(h, []);
         groups.get(h).push(f.rel);

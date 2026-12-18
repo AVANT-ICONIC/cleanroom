@@ -17,7 +17,7 @@ Green Room policy is JSON at `.greenroom.json`.
 Boolean switches under `rules`:
 
 - `suspiciousFilenames`
-- `duplicateFiles`
+- `duplicateFiles`: files must have at least `minChars` normalized characters to count (default 40).
 - `duplicateBlocks`
 - `dependencyCycles`
 - `unreachableSourceFiles`
