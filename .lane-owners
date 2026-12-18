@@ -1,0 +1,3 @@
+src/analyzers/duplicates.mjs
+src/defaults.mjs
+test/duplicates.test.mjs
