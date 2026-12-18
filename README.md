@@ -28,6 +28,73 @@ Green Room does not ask an agent to *remember* to be clean. It makes repository 
                             merge          remove new entropy
 ```
 
+## Quickstart (5 minutes)
+
+Needs Node.js 20+ and Git. In a repository you already have:
+
+```bash
+npm install --save-dev github:AVANT-ICONIC/cleanroom#stable
+npx greenroom init --existing    # policy, registry, CI workflow, agent rules
+npx greenroom audit              # what is already messy (never fails)
+npx greenroom baseline           # freeze today's mess as legacy debt
+npx greenroom check              # PASS now; BLOCK on any NEW entropy
+```
+
+`check` exits 0 on pass and 1 on a block, so the same command is the CI gate.
+
+### Real run on a throwaway messy repo
+
+A fresh Git repo with six source files on `main`: a bare `fix.mjs`, a `utils-v2.mjs`, two identical `alpha-math.mjs` / `beta-math.mjs`, and raw colours and spacing in `Card.css` and `Card.tsx`.
+
+```text
+$ npx greenroom audit
+GREEN ROOM AUDIT
+================================================================
+Source files scanned : 6
+Violations           : 7
+Entropy score        : 22
+Evidence findings    : 7
+Evidence providers   : fallow:unavailable(0), knip:disabled(0), project-native:ok(0)
+
+design/raw-color (2)
+  - [3381ada91e432c08] Raw design color #ff0000 in src/Card.css:1
+  - [b1da03bb564d328a] Raw design color #ff0000 in src/Card.tsx:1
+
+design/raw-spacing (2)
+  - [b6dcce80d68bd2fe] Raw spacing value 13px in src/Card.css:1
+  - [bfdbbc774f72bfc4] Raw padding 13px in src/Card.tsx:1
+
+duplication/file (1)
+  - [68e4cdcbd793c019] Duplicate files: src/alpha-math.mjs, src/beta-math.mjs
+
+naming/suspicious (2)
+  - [23605900debd2043] Suspicious version/fix filename: src/fix.mjs
+  - [248c702c34a3e7fb] Suspicious version/fix filename: src/utils-v2.mjs
+```
+
+After `baseline` and a commit, a branch that adds a copy of `utils-v2.mjs` is blocked:
+
+```text
+$ npx greenroom check
+GREEN ROOM CHECK
+================================================================
+Reference            : repository state @ efffa1090a2d
+Reference violations : 7
+Current violations   : 10
+Resolved             : 0
+Waived               : 0
+NEW violations       : 3
+
+✗ BLOCKED — new entropy introduced:
+  - architecture/competing-responsibility: High-confidence competing responsibility cluster: src/utils-copy.mjs, src/utils-v2.mjs [cf89e56de9560905]
+  - duplication/file: Duplicate files: src/utils-copy.mjs, src/utils-v2.mjs [5c13a736e5ebb3ac]
+  - naming/suspicious: Suspicious version/fix filename: src/utils-copy.mjs [7a29122d0b9c1a57]
+$ echo $?
+1
+```
+
+Next: [Core commands](#core-commands) and the [ratchet](#the-ratchet) below explain what to do with each finding.
+
 ## What Green Room enforces
 
 Built-in checks cover:
