@@ -38,8 +38,7 @@ export const DEFAULT_CONFIG = {
     ignorePatterns: ["**/*.test.*", "**/*.spec.*"]
   },
   naming: {
-    allow: [],
-    bareMarkers: ["fix", "copy", "final", "tmp", "temp"]
+    allow: []
   },
   architecture: {
     allowTrivialWrappers: [],

@@ -49,6 +49,11 @@ function namesWithoutAMarker(stem) {
   return out;
 }
 
+// Used when naming.bareMarkers is not set. Kept out of DEFAULT_CONFIG on purpose:
+// the policy hash covers the merged config, so a new default would count as a
+// policy change for every adopter with a baseline.
+export const DEFAULT_BARE_MARKERS = ["fix", "copy", "final", "tmp", "temp"];
+
 /** Build a regex that matches any bare marker word from the config list. */
 function bareMarkerRegex(bareMarkers) {
   if (!bareMarkers || bareMarkers.length === 0) return /(?!)/;
@@ -91,7 +96,7 @@ export function analyzeNaming(files, config) {
     stemsByDir.get(dir).set(stemOf(path.posix.basename(f.rel)), f.rel);
   }
 
-  const BARE_MARKER = bareMarkerRegex(config.naming?.bareMarkers);
+  const BARE_MARKER = bareMarkerRegex(config.naming?.bareMarkers ?? DEFAULT_BARE_MARKERS);
 
   const out = [];
   for (const f of files) {
