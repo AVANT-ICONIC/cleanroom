@@ -22,7 +22,7 @@ export function analyzeDesign(files, config) {
   const out = [];
   const tokenFiles = new Set(config.design.tokenFiles || []);
   for (const f of files) {
-    if (!['.css', '.scss', '.sass', '.less', '.tsx', '.jsx', '.mjs'].includes(f.ext)) continue;
+    if (!['.css', '.scss', '.sass', '.less', '.tsx', '.jsx'].includes(f.ext)) continue;
     if (!isInsideAny(f.rel, config.design.roots || [])) continue;
     if (tokenFiles.has(f.rel) || matchesAnyPattern(f.rel, config.design.allow || [])) continue;
     const text = readText(f.abs);
@@ -35,7 +35,7 @@ export function analyzeDesign(files, config) {
     if (config.design.forbidRawRadius) pushMatches(out, 'design/raw-radius', f, text, RADIUS, 1, 'border radius');
     if (config.design.forbidRawSpacing) pushMatches(out, 'design/raw-spacing', f, text, SPACING, 2, 'spacing value');
     if (config.design.forbidRawTypography) pushMatches(out, 'design/raw-typography', f, text, TYPOGRAPHY, 2, 'typography value');
-    if ((f.ext === '.tsx' || f.ext === '.jsx' || f.ext === '.mjs') && (config.design.forbidRawSpacing || config.design.forbidRawRadius || config.design.forbidRawTypography)) {
+    if ((f.ext === '.tsx' || f.ext === '.jsx') && (config.design.forbidRawSpacing || config.design.forbidRawRadius || config.design.forbidRawTypography)) {
       for (const m of text.matchAll(JSX_SPACING)) {
         const prop = m[1]; const value = m[2]; const line = lineOf(text, m.index || 0);
         const rule = prop === 'borderRadius' ? 'design/raw-radius' : ['fontSize','letterSpacing'].includes(prop) ? 'design/raw-typography' : 'design/raw-spacing';

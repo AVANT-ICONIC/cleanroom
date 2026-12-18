@@ -58,6 +58,8 @@ Unknown rule names are rejected. A typo must never silently disable enforcement.
 
 ## Design
 
+Design checks run on .css, .scss, .sass, .less, .tsx and .jsx files under `roots`. Plain .mjs and .js modules are not design surfaces and are never checked, so a Node script with a `padding: 2` option is not flagged.
+
 - `roots`: paths where design checks run.
 - `tokenFiles`: files allowed to declare raw design values.
 - `allow`: additional path exceptions.

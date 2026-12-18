@@ -44,16 +44,10 @@ test('design guard catches raw design values in .tsx files', () => {
   assert.ok(paths.has('src/Button.tsx'));
 });
 
-test('design guard catches raw design values in .mjs files', () => {
+test('design guard leaves plain .mjs modules alone: they are not a design surface', () => {
   const root = tempRepo(); initialize(root, { existing: true });
   put(root, 'src/styles/tokens.css', ':root { --space-2: 8px; --text: #fff; }\n');
   put(root, 'src/Button.mjs', "const style = { color: '#ff0000', margin: '13px', borderRadius: '8px', fontSize: '14px' };\nexport default style;\n");
-  const violations = scan(root, loadConfig(root)).violations;
-  const rules = new Set(violations.map((v) => v.rule));
-  const paths = new Set(violations.map((v) => v.paths[0]));
-  assert.ok(rules.has('design/raw-color'));
-  assert.ok(rules.has('design/raw-spacing'));
-  assert.ok(rules.has('design/raw-radius'));
-  assert.ok(rules.has('design/raw-typography'));
-  assert.ok(paths.has('src/Button.mjs'));
+  const paths = new Set(scan(root, loadConfig(root)).violations.flatMap((v) => v.paths));
+  assert.ok(!paths.has('src/Button.mjs'), 'a .mjs module is not checked by the design rules');
 });
