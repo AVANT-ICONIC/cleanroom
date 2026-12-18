@@ -50,6 +50,8 @@ Unknown rule names are rejected. A typo must never silently disable enforcement.
 
 `naming.allow` accepts path patterns for intentional names that would otherwise match `fix`, `final`, `copy`, `tmp`, `v2`, etc.
 
+`naming.bareMarkers` flags a whole file stem that is only a marker word (`fix.mjs`, `copy.mjs`, `final`, `tmp`, `temp`). Default: those five. Set `[]` to turn it off.
+
 ## Architecture
 
 - `architecture.allowTrivialWrappers`: allowed deliberate facade/re-export modules. `index.*` barrels are excluded automatically.
