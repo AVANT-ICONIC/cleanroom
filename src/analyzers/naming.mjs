@@ -44,9 +44,16 @@ function namesWithoutAMarker(stem) {
     const candidate = m.index === 0
       ? stem.slice(m[0].length).replace(/^[-_.]/, '')
       : stem.slice(0, m.index) + stem.slice(m.index + m[0].length);
-    if (candidate) out.push(candidate);
+    if (candidate && candidate !== stem) out.push(candidate);
   }
   return out;
+}
+
+/** Build a regex that matches any bare marker word from the config list. */
+function bareMarkerRegex(bareMarkers) {
+  if (!bareMarkers || bareMarkers.length === 0) return /(?!)/;
+  const escaped = bareMarkers.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  return new RegExp(`^(?:${escaped})$`, 'i');
 }
 
 /**
@@ -54,7 +61,7 @@ function namesWithoutAMarker(stem) {
  *
  * WHY POSITION MATTERS. The rule used to convict any name containing one of
  * those words anywhere in it, which is a word search over prose. They are
- * ordinary English words, and a repository that names things in sentences uses
+ * ordinary English words, and a repository whose test names are sentences uses
  * them constantly.
  *
  * MEASURED 2026-09-17 in apex-nexus: 16 findings, 15 of them sentence-shaped
@@ -83,6 +90,8 @@ export function analyzeNaming(files, config) {
     if (!stemsByDir.has(dir)) stemsByDir.set(dir, new Map());
     stemsByDir.get(dir).set(stemOf(path.posix.basename(f.rel)), f.rel);
   }
+
+  const BARE_MARKER = bareMarkerRegex(config.naming?.bareMarkers);
 
   const out = [];
   for (const f of files) {
@@ -114,6 +123,17 @@ export function analyzeNaming(files, config) {
         'naming/suspicious',
         [f.rel, numberedSibling],
         `Serial-numbered filename: ${f.rel} sits beside ${numberedSibling}. The digit is an index, not a name.`,
+        base
+      ));
+      continue;
+    }
+
+    // Flag bare marker words like fix.mjs, copy.mjs, final.mjs
+    if (BARE_MARKER.test(stem)) {
+      out.push(violation(
+        'naming/suspicious',
+        [f.rel],
+        `Suspicious version/fix filename: ${f.rel}`,
         base
       ));
       continue;
