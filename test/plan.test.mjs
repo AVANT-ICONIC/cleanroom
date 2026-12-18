@@ -18,3 +18,16 @@ test('cleanup planning is non-destructive and writes staged campaign', () => {
   assert.ok(fs.existsSync(path.join(root, '.greenroom/cleanup-plan.md')));
   assert.equal(fs.readFileSync(path.join(root, 'src/Widget-v2.ts'), 'utf8'), original);
 });
+
+test('a duplicate-file batch plans a delete for every copy but the first sorted path', () => {
+  const root = tempRepo(); initialize(root, { existing: true });
+  const body = 'export function sumEvenNumbers(values) { let total = 0; for (const v of values) { if (v % 2 === 0) total += v; } return total; }\n';
+  put(root, 'src/beta-util.mjs', body);
+  put(root, 'src/alpha-util.mjs', body);
+  const plan = createPlan(scan(root, loadConfig(root)));
+  const phase = plan.phases.find((p) => p.rule === 'duplication/file');
+  assert.ok(phase, 'duplication/file phase exists');
+  const mutations = phase.batches.flatMap((b) => b.plannedMutations);
+  assert.deepEqual(mutations.map((m) => [m.type, m.targetPath]), [['delete', 'src/beta-util.mjs']]);
+  assert.ok(mutations[0].reason.includes('src/alpha-util.mjs'), 'the reason names the kept copy');
+});
