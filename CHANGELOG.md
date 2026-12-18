@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2026-12-18
+
+- naming: a file whose whole name is a marker word is flagged: `fix.mjs`, `copy.mjs`, `final.mjs`, `tmp.mjs`, `temp.mjs` (#16). The list is `naming.bareMarkers` in `.greenroom.json`; `[]` turns it off. It is a code default rather than a `DEFAULT_CONFIG` key, so the policy hash does not change for existing adopters.
+- duplication/file: identical files are flagged from 40 normalized characters, down from 120, so two identical one-line modules are caught (#18). The minimum is `duplicateFiles.minChars`.
+- design: raw colours, spacing, radius and typography are tested in `.css`, `.scss`, `.sass`, `.less`, `.tsx` and `.jsx` under `roots` (#17). Plain `.mjs` and `.js` modules are not design surfaces and are not checked; `docs/POLICY.md` says so.
+- clean: a duplicate-file cleanup batch plans a delete for every copy except the first sorted path, and the reason names the kept copy (#14). Covered by a regression test.
+- docs: a five-minute quickstart in the README, with a real audit run and a blocked `check` on a throwaway repo.
+- upgrade: the new naming and duplicate defaults can add findings that `check` reports as NEW on an existing repo. Review them once, or set `naming.bareMarkers: []` or `duplicateFiles.minChars` in `.greenroom.json`.
+
 ## 1.2.1 — 2026-11-13
 
 - scripts: the chain-mention scan reads each file's path runs once and binary-searches each candidate (#12). Measured on the testrunner (linux arm64, 4 cores), `greenroom check --against=master` on the same apex-nexus master, two runs each: cold 15.5-16.8 s before, 13.3-13.5 s after; warm (base scan cached) 6.95-7.06 s before, 5.9-6.0 s after. Verdict identical in every run (110 reference, 110 current, 0 new).
